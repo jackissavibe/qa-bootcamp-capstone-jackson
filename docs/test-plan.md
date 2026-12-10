@@ -1,200 +1,146 @@
-# Toolshop – Product Feature Test Plan
+# Toolshop Release 2.4 – Test Plan
 
-## 1. Scope – What I Will Test
+## 1. Scope
 
-| Area | What I will test | Reason for including it |
+This test plan covers the Release 2.4 product discovery features:
+
+- Searching products by name.
+- Partial, case-insensitive search.
+- Handling empty searches, no matches, whitespace and special characters.
+- Filtering products by category.
+- Filtering products by inclusive price ranges.
+- Combining search, category and price filters.
+- Sorting products by name and price, in ascending and descending order.
+- Checking sorting across multiple pages.
+- Checking pagination behaviour when filters change.
+- Comparing relevant UI results with API results.
+- Checking basic response time under normal conditions.
+
+The objective is to verify that customers can find, filter and compare products accurately and efficiently.
+
+## 2. Exclusions
+
+The following areas are outside the scope of this release test plan:
+
+- CO₂ rating sorting, because the Product Owner did not provide expected behaviour.
+- Formal load, stress and endurance testing. Only basic response-time checks are included.
+- Exhaustive testing of every possible combination of search terms, categories and price ranges.
+- Mobile-specific and accessibility testing, as these requirements have not been defined.
+- Enforcing a maximum search-term length, because no maximum has been specified by the Product Owner.
+
+## 3. Assumptions
+
+The following points have not been explicitly confirmed by the Product Owner and will be treated as provisional assumptions:
+
+| ID | Assumption | Reason |
 |---|---|---|
-| Product search | Search using full and partial product names, including mixed uppercase and lowercase letters. | Incorrect search results could prevent shoppers from finding products. |
-| Empty search | Clear the search field and verify that the product listing is restored. Also submit an empty search and observe the behaviour. | Shoppers should receive predictable behaviour when clearing or submitting an empty search. |
-| No-match search | Search for a term that does not match any product and verify the no-results message. | Shoppers should receive clear feedback when no matching products exist. |
-| Category filters | Select multiple categories and verify that products from all selected categories appear. | Incorrect filtering could hide relevant products or display irrelevant ones. |
-| Category filters during search | Select a category, perform a search and verify whether the selected category remains applied. | Shoppers may lose their selected browsing criteria unexpectedly. |
-| Price filtering | Apply different price ranges and verify that displayed product prices fall within the selected range. | Incorrect price filtering could mislead shoppers about affordability. |
-| Sorting | Test A–Z, Z–A, Price Low–High and Price High–Low. Verify the resulting order before and after performing a search. | Incorrect or inconsistent sorting could affect product discovery and purchasing decisions. |
-| Combined filters | Apply category and price filters together. Verify that products belong to at least one selected category and fall within the selected price range. | Incorrect filter combinations could produce irrelevant results. |
-| Pagination | Navigate to a later page, change or remove a filter, and verify that the listing returns to page 1 and displays the correct products. | Incorrect pagination could make shoppers think products are unavailable. |
-| Clearing search with filters | Select a category and price range, enter a search term, clear the search field and verify whether the previously selected filters remain applied. | This checks whether shoppers unexpectedly lose their selected browsing criteria. |
-| Product availability | Verify that known out-of-stock products are clearly identified in search results. | Shoppers should be able to distinguish unavailable products from available ones. |
-| UI and API consistency | Compare equivalent UI and API search results using product IDs, names and prices. | Inconsistent results could indicate problems between the frontend and backend. |
+| A01 | Changing or removing a filter while on a later page resets the results to page 1. | The Product Owner did not specify how pagination should behave after a filter change. This will be checked in TS19. |
+| A02 | Individual category selections can be removed using their corresponding controls. | Based on the available filtering interface; no separate Clear All requirement was provided. This will be checked in TS25. |
+| A03 | Clearing the search term leaves previously selected category and price filters applied. | The Product Owner confirmed that filters can be combined but did not specify whether selected filters remain active after clearing search. This will be checked in TS22. |
+| A04 | No specific maximum search length is enforced for this test plan. | The Product Owner did not specify a maximum search length. Long-input testing will focus on robustness rather than a defined limit. |
+| A05 | Products with equal names or equal prices do not need a particular secondary ordering unless one is specified by the application. | The Product Owner left the tie-breaking decision to the tester's judgement. TS30 will record the observed ordering without treating one particular order as a confirmed requirement. |
 
-## 2. Exclusions – What I Will Not Test
+## 4. Risks
 
-| Area excluded | Reason for exclusion |
+| Risk | Potential impact | Mitigation |
+|---|---|---|
+| Search does not return all matching products. | Customers may be unable to find products. | Test full-name, partial and case-insensitive searches. |
+| Special characters cause search errors. | The product listing may become unusable or return incorrect results. | Test special characters and verify that the page remains functional. |
+| Price boundaries are handled incorrectly. | Products at the minimum or maximum price may be excluded incorrectly. | Test minimum and maximum boundary values separately. |
+| Combined filters do not work together correctly. | Customers may see products that do not meet all selected criteria. | Test search, category and price filters together. |
+| Sorting is incorrect or applies only to visible products. | Customers may compare products in the wrong order. | Check ascending and descending sorting and verify sorting across multiple pages. |
+| Sorting persistence after a new search is unclear. | Users may receive matching products in an order they do not expect. | Verify the behaviour and clarify whether the selected sort order should remain active after a new search. |
+| Category selections are not removed correctly. | Customers may be unable to adjust their product results as intended. | Test selecting multiple categories and removing an individual selection. |
+| Clearing search removes other selected filters unexpectedly. | Customers may lose their intended filtering criteria. | Test clearing search while category and price filters are active. |
+| Pagination does not update correctly after filter changes. | Customers may see empty or irrelevant result pages. | Test changing filters while viewing a later page. |
+| No-results searches display a blank or unclear page. | Customers may not understand why no products are displayed. | Verify that a clear no-results message is displayed. |
+| Out-of-stock products are handled incorrectly. | Customers may receive misleading product availability information. | Check product availability labels in the results. |
+| UI and API return inconsistent results. | Customers may see different product information depending on the interface used. | Compare matching UI and API results. |
+| Search or filtering takes too long. | Customers may experience delays when finding products. | Check response time under normal conditions against the approximately two-second expectation. |
+
+## 5. Test Scenarios
+
+| ID | Test scenario | Expected result / verification | Source |
+|---|---|---|---|
+| TS01 | Search using a complete product name. | The matching product is displayed. | Product requirement |
+| TS02 | Search using part of a product name. | Products containing the search term anywhere in their names are displayed. | Product Owner |
+| TS03 | Search using different letter casing. | Matching products are returned regardless of letter casing. | Product Owner |
+| TS04 | Search using a term that matches multiple products. | All matching products are displayed. | Product requirement |
+| TS05 | Search using a term with no matches. | A clear no-results message is displayed; the page is not blank. | Product Owner |
+| TS06 | Apply a valid minimum and maximum price range. | Only products within the selected price range are displayed. | Product requirement |
+| TS07 | Apply a price range with no matching products. | A clear no-results message is displayed. | Product requirement |
+| TS08 | Search for products at the minimum price boundary. | Products priced exactly at the minimum are included. | Product Owner |
+| TS09 | Search for products at the maximum price boundary. | Products priced exactly at the maximum are included. | Product Owner |
+| TS10 | Select one product category. | Only products belonging to the selected category are displayed. | Product requirement |
+| TS11 | Select multiple product categories. | Products belonging to the selected categories are displayed. | Planned behaviour to verify |
+| TS12 | Combine a category filter with a price range. | Only products matching both conditions are displayed. | Product Owner |
+| TS13 | Combine search, category and price filters where no product matches all conditions. | A clear no-results message is displayed. | Product Owner |
+| TS14 | Sort products by name in ascending order (A–Z). | Products are displayed alphabetically by name. | Product requirement |
+| TS15 | Sort products by name in descending order (Z–A). | Products are displayed in reverse alphabetical order. | Product requirement |
+| TS16 | Sort products by price in ascending order. | Products are displayed from lowest to highest price. | Product requirement |
+| TS17 | Sort products by price in descending order. | Products are displayed from highest to lowest price. | Product requirement |
+| TS18 | Select A–Z sorting, then search for `pliers`. | Check whether matching products remain alphabetically ordered. The observed results were not arranged alphabetically after the search. Record this as a test observation pending clarification. | Test observation |
+| TS19 | Navigate to a later results page, then change or remove a filter. | Verify whether the results reset to page 1. | Assumption A01 |
+| TS20 | Clear the search term. | The full product catalogue is displayed when no other filters are active. | Product Owner |
+| TS21 | Select a category, then perform a product search. | Results satisfy both the selected category and the search term. | Product Owner |
+| TS22 | Clear the search term while a category and/or price filter is active. | Verify whether the previously selected filters remain applied. | Assumption A03 |
+| TS23 | Search for or locate an out-of-stock product. | The product's availability status is displayed accurately. | Product validation |
+| TS24 | Compare matching product results between the UI and API. | The relevant product information and filtering results are consistent. | UI/API validation |
+| TS25 | Select multiple categories, then deselect one category. | The deselected category is removed while the remaining category selection continues to apply. | Assumption A02 |
+| TS26 | Apply sorting when results span multiple pages. | Sorting applies to all matching results, not only the products on the visible page. | Product Owner |
+| TS27 | Search using special characters. | Special characters are treated as plain text and do not break the page. | Product Owner |
+| TS28 | Search using leading and trailing spaces around a product name. | Spaces at the beginning and end of the search term are ignored. | Product Owner |
+| TS29 | Measure search and filtering response time under normal conditions. | Search and filtering complete in approximately two seconds or less under normal conditions. | Product Owner |
+| TS30 | Sort products where two or more products have equal names or prices. | Record the ordering of products with equal sort values. No particular secondary ordering is required by the current Product Owner clarification. | Assumption A05 |
+
+## 6. Test Data and Environment
+
+### Test environment
+
+- Application: Toolshop Release 2.4.
+- UI: Toolshop product listing and product discovery interface.
+- API: Toolshop products API.
+- Browser: Desktop browser.
+- Network: Normal internet connection.
+- Test approach: Manual UI testing and relevant API testing.
+
+### Test data
+
+The following data will be used to exercise the product discovery features:
+
+| Data | Purpose |
 |---|---|
-| Special characters and unusual whitespace in search | Lower priority than basic search functionality and no-match behaviour. Limited testing time will be used on more important scenarios. |
-| CO₂ rating sorting | The visible products during exploration all had the same B rating, so the sorting order could not be verified. I will prioritise name and price sorting. |
-| Performance and load testing | Functional correctness is the priority. Measuring response times under different loads is outside the available testing time. |
-| Exhaustive testing of every product and filter combination | The number of possible combinations would make testing too time-consuming. I will use representative combinations instead. |
+| Complete product names | Verify exact product-name searches. |
+| Partial product names, such as `pliers` | Verify partial matching. |
+| Different letter casing, such as `COMBInation Pliers` | Verify case-insensitive searching. |
+| Search terms with no matches, such as `xyz` | Verify no-results handling. |
+| Products with known prices | Verify price filtering and sorting. |
+| Minimum and maximum price values | Verify inclusive price boundaries. |
+| Multiple product categories | Verify individual and combined category filtering. |
+| Special characters | Verify search robustness. |
+| Product names with leading and trailing spaces in the search term | Verify whitespace handling. |
+| Products with equal names or prices, where available | Verify and record tie-breaking behaviour. |
+| Out-of-stock products | Verify availability information. |
 
-## 3. Assumptions – What I Will Work With Until the Product Owner Responds
+Product IDs and result counts will be taken from the application or API during execution rather than hard-coded into the test plan.
 
-| Unclear point | Assumption I will use |
-|---|---|
-| Pagination after changing filters | I assume the listing should return to page 1 after a filter is changed or removed. |
-| Price range boundaries | I assume the minimum and maximum prices are inclusive. |
-| Clearing filters | I assume deselecting individual checkboxes is the intended way to clear filters because there is no separate Clear All control. |
-| Combining category and price filters | I assume a product must belong to at least one selected category AND fall within the selected price range. |
-| Clearing the search field | I assume previously selected category and price filters should remain applied when the search term is cleared. |
-| Category filters during search | I assume the selected category filter should remain applied when a search is performed. |
-| Sorting after search | I assume the selected sorting order should be retained when a search is performed. |
+## 7. Release Criteria
 
-### Result Accuracy Criteria
+The release will be considered ready for recommendation when:
 
-I will consider results accurate when:
+- Product-name searches return the correct matching results.
+- Partial and case-insensitive searches work as expected.
+- Empty searches restore the full catalogue when no other filters are active.
+- Searches with no matches display a clear message.
+- Category and price filters return accurate results.
+- Combined filters apply together correctly.
+- Minimum and maximum price boundaries are inclusive.
+- Sorting by name and price works in both directions.
+- Sorting applies across all matching results, including multiple pages.
+- Pagination and filter changes do not leave users on invalid result pages.
+- Special characters and whitespace are handled without breaking the page.
+- UI and API results are consistent for the tested cases.
+- Search and filtering meet the approximately two-second response-time expectation under normal conditions.
+- Any defects found are documented with reproduction steps, expected and actual results, severity and supporting evidence.
 
-- Products satisfy the active search and filter conditions.
-- Products are displayed in the selected sorting order.
-- Products belong to at least one selected category when multiple categories are selected.
-- Products fall within the selected price range.
-- UI search results agree with the equivalent API response in product IDs, names and prices.
-
-**Note:** These assumptions are not confirmed requirements. I will compare them with the Product Owner's answers and update the test plan where necessary.
-
-## 4. Risks – Product Feature Risk Assessment
-
-| Risk | Likelihood | Impact | Why | Test idea |
-|---|---|---|---|---|
-| Products are displayed outside the selected price range. | Medium | High | Shoppers may see products that exceed their budgets or miss affordable products, resulting in lost sales and reduced trust. | Apply different price ranges and verify that every displayed product falls within the selected range, including products at the minimum and maximum boundaries. |
-| Search returns incomplete or irrelevant products. | Medium | High | Shoppers may fail to find available products, resulting in missed purchases and lost revenue. | Search using full names, partial names, mixed letter casing and terms that return multiple or zero results. Verify the matching products and result count. |
-| Multiple filters produce incorrect results. | Medium | High | Shoppers may see irrelevant products or miss products that satisfy their selected criteria. | Select multiple categories and a price range. Verify that products belong to at least one selected category and satisfy the selected price range. |
-| Price sorting displays products in the wrong order. | Medium | High | Shoppers may struggle to identify the cheapest products and make informed purchasing decisions. | Test Price Low–High and Price High–Low independently and after applying a filter. Verify the displayed price order. |
-| The website displays different results from the API. | Low | High | Inconsistent product information may mislead shoppers and reduce confidence in the website. | Compare equivalent UI and API search or filter results using product IDs, names and prices. |
-| Sort order is not consistently preserved after performing a search. | Confirmed (observed) | Medium | Shoppers may expect search results to retain their selected sorting order. Inconsistent behaviour may make products harder to browse and reduce trust. | Apply Price Low–High, then search for different terms (e.g. `saw` and `claw hammer`). Repeat with Price High–Low. Verify whether the selected sorting order is consistently retained. |
-| Product name sorting displays products in the wrong order. | Medium | Medium | Shoppers may struggle to browse products alphabetically and locate specific items. | Test A–Z and Z–A with and without active category filters. Verify that the displayed product names are in the correct order. |
-| Search or filter operations display a broken or misleading empty state. | Medium | Medium | Shoppers may think the website is broken or that products are unavailable when the results are simply empty. | Search for a nonexistent product and apply a filter combination that returns no products. Verify the correct empty-state message appears. Also verify the behaviour when submitting an empty search. |
-| Changing filters while on a later page produces an incorrect listing. | Medium | Medium | Shoppers may encounter empty or incorrect results and assume products are unavailable. | Navigate to a later page, change or remove a filter, and verify that the listing returns to page 1 and displays the correct products. |
-| Performing a search clears previously selected category filters. | Medium | Medium | Shoppers may lose their selected category criteria and receive results outside their intended browsing category. | Select a category, perform a search and verify whether the category selection remains applied. |
-| Clearing the search box removes previously selected filters. | Medium | Medium | Shoppers may lose their browsing criteria and have to repeat their filtering steps. | Select a category and price range, enter a search term, clear the search box without submitting another search, and verify whether the filters remain applied. |
-| Out-of-stock products are not clearly identified in search results. | Medium | Medium | Shoppers may attempt to purchase or expect availability of items that are actually out of stock if availability information is unclear. | Search or filter to include a known out-of-stock product (e.g. Long Nose Pliers) and verify that its unavailable status is clearly displayed. |
-| Product search and filtering take too long to respond. | Medium | Medium | Slow responses may frustrate shoppers and cause them to leave before finding products. | During functional testing, note any search or filter response that feels noticeably slow or unresponsive. Flag it for follow-up rather than measuring against a formal target, since performance testing is excluded from this cycle. |
-
-
-## 5. Scenarios
-
-### Product search
-
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS01 | Search using a full product name. | 1. Identify an available product in the catalogue. 2. Enter its full name in the search field. 3. Submit the search. | The matching product is returned. The displayed results satisfy the search term. | Product Owner's brief – shoppers can search for a product by name. | UI | Yes |
-| TS02 | Search using a partial product name. | 1. Identify an available product. 2. Enter part of its name in the search field. 3. Submit the search. | Products whose names match the partial search term are returned. | Assumption – partial product-name matching is supported. | UI | Yes |
-| TS03 | Search using different letter casing. | 1. Identify an available product. 2. Enter its name using a different combination of uppercase and lowercase letters. 3. Submit the search. | The same matching product is returned regardless of letter casing. | Assumption – product-name search is case-insensitive. | UI | Yes |
-| TS04 | Search using a term that matches multiple products. | 1. Identify a search term that matches more than one product name. 2. Enter the term in the search field. 3. Submit the search. | All products matching the search term are returned, without unrelated products. | Assumption – search returns all products whose names match the search term. | UI | Yes |
-| TS05 | Search using a term that matches no products. | 1. Enter a search term that does not match any product name. 2. Submit the search. | No unrelated products are returned, and the shopper receives a clear indication that no matching products were found. | Product Owner's brief – search results should be accurate and easy to understand. | UI | Yes |
-
-
-### Price filtering
-
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS06 | Filter products using a valid price range. | 1. Identify a price range containing products. 2. Apply the minimum and maximum prices. 3. View the results. | All displayed products have prices within the selected range. | Product Owner's brief – shoppers can narrow results by price range. | UI | Yes |
-| TS07 | Filter products using a price range that contains no products. | 1. Select a price range outside the prices of the available products. 2. Apply the filter. | No products outside the selected range are displayed, and the empty state is understandable. | Product Owner's brief – results should be accurate and easy to understand. | UI | Yes |
-| TS08 | Verify the minimum price boundary. | 1. Identify a product whose price equals the selected minimum. 2. Apply a range using that price as its minimum. 3. Check whether the product appears. | A product priced exactly at the minimum boundary is included. | Assumption – price range minimum is inclusive. | UI | Yes |
-| TS09 | Verify the maximum price boundary. | 1. Identify a product whose price equals the selected maximum. 2. Apply a range using that price as its maximum. 3. Check whether the product appears. | A product priced exactly at the maximum boundary is included. | Assumption – price range maximum is inclusive. | UI | Yes |
-
-### Category and combined filtering
-
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS10 | Filter products by a single category. | 1. Select a category that contains products. 2. View the results. | Only products belonging to the selected category are displayed. | Product Owner's brief – shoppers can narrow results by category. | UI | Yes |
-| TS11 | Filter products by multiple categories. | 1. Select two or more categories containing products. 2. View the results. | Products belonging to the selected categories are displayed. | Assumption – selecting multiple categories uses OR logic. | UI | Yes |
-| TS12 | Combine category and price filters. | 1. Select a category. 2. Apply a price range. 3. View the results. | Every displayed product belongs to the selected category and falls within the selected price range. | Product Owner's brief – shoppers can narrow results by category and price range. | UI | Yes |
-| TS13 | Apply a category and price combination that returns no products. | 1. Select a category. 2. Apply a price range that contains no products in that category. 3. View the results. | No products outside the selected criteria are displayed, and the empty state is understandable. | Product Owner's brief – results should be accurate and easy to understand. | UI | Yes |
-
-
-### Sorting
-
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS14 | Sort products by name A–Z. | 1. Open the product listing. 2. Select A–Z sorting. 3. Review the displayed product names. | Products are displayed in alphabetical order, from A to Z. | Product Owner's brief – shoppers can sort results by name. Assumption – A–Z is the expected ascending order. | UI | Yes |
-| TS15 | Sort products by name Z–A. | 1. Open the product listing. 2. Select Z–A sorting. 3. Review the displayed product names. | Products are displayed in reverse alphabetical order, from Z to A. | Product Owner's brief – shoppers can sort results by name. Assumption – Z–A is the expected descending order. | UI | Yes |
-| TS16 | Sort products by price Low–High. | 1. Open the product listing. 2. Select Price Low–High sorting. 3. Review the displayed product prices. | Products are displayed in ascending price order, from lowest to highest. | Product Owner's brief – shoppers can sort results by price. Assumption – Low–High means ascending price order. | UI | Yes |
-| TS17 | Sort products by price High–Low. | 1. Open the product listing. 2. Select Price High–Low sorting. 3. Review the displayed product prices. | Products are displayed in descending price order, from highest to lowest. | Product Owner's brief – shoppers can sort results by price. Assumption – High–Low means descending price order. | UI | Yes |
-| TS18 | Verify that price sorting is retained after searching. | 1. Select Price Low–High sorting. 2. Search for a term that returns multiple products. 3. Review the resulting product prices. 4. Repeat using Price High–Low. | Search results retain the selected price sorting order. | Assumption – selected sorting order should be retained after a search. | UI | Yes |
-
-
-### Pagination
-
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS19 | Change a filter while viewing a later page. | 1. Navigate to a later results page. 2. Change or remove an active filter. 3. Review the page number and displayed products. | The listing returns to page 1 and displays products matching the updated filter criteria. | Assumption – changing or removing a filter should reset pagination to page 1. | UI | Yes |
-
-### Empty search and filter behaviour
-
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS20 | Submit an empty search. | 1. Clear the search field. 2. Submit the search. 3. Observe the product listing. | The application handles the empty search without displaying misleading results or an error. | Assumption – submitting an empty search should leave or restore the general product listing. | UI | Yes |
-| TS21 | Verify category filters after performing a search. | 1. Select a category. 2. Enter a search term. 3. Submit the search. 4. Review the selected category and results. | The selected category remains applied, and displayed products satisfy both the search and category criteria. | Assumption – category filters should remain applied when a search is performed. | UI | Yes |
-| TS22 | Verify filters after clearing a search. | 1. Select a category and price range. 2. Enter and submit a search term. 3. Clear the search field. 4. Review the selected filters and results. | The previously selected category and price filters remain applied after the search is cleared. | Assumption – clearing the search field should preserve previously selected filters. | UI | Yes |
-
-### Product availability
-
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS23 | Verify that out-of-stock products are clearly identified. | 1. Identify an out-of-stock product in the current catalogue. 2. Search for that product. 3. Inspect its availability information in the results. | The product's unavailable status is clearly communicated to shoppers. | Assumption – product availability should be clearly indicated to shoppers. | UI | Yes |
-
-### UI and API consistency
-
-| ID | Scenario | Steps | Expected result | Source of expected result | Type | Automate? |
-|---|---|---|---|---|---|---|
-| TS24 | Compare product search results between the UI and API. | 1. Identify a search term that returns products. 2. Search for that term in the UI. 3. Send the equivalent request to the documented API search endpoint. 4. Compare the returned product IDs, names and prices. | The UI and API return equivalent matching products with consistent IDs, names and prices. | Product Owner's brief – results should be accurate. API documentation – documented product search endpoint and response. Assumption – equivalent UI and API searches should return consistent product data. | UI and API | Yes |
-
-TS25 – Deselect an individual category
-| ID | Scenario | Steps | Expected result | Source of expected result | UI or API | Automate? |
-|---|---|---|---|---|---|---|
-| TS25 | Deselect one category while multiple categories are selected | 1. Select two categories. 2. Deselect one selected category. 3. Check the displayed products. | Products belonging to the remaining selected category are displayed. Products belonging only to the deselected category are removed. | Assumption – deselecting a category removes only that category's filter while preserving the other selected categories. | UI | Yes |
-
-
-| ID | Scenario | Steps | Expected result | Source of expected result | UI or API | Automate? |
-|---|---|---|---|---|---|---|
-| TS26 | Verify sort order across pagination | 1. Select a sort order, such as Price Low–High. 2. Navigate to page 2. 3. Inspect the product order. | Products on page 2 continue in the selected sort order. | Assumption – the selected sort order applies across all result pages. | UI | Yes |
-
-6. Test Data and Environment
-Test environment
-Component	Environment
-Application under test	Live Toolshop UI – https://practicesoftwaretesting.com/
-API	https://api.practicesoftwaretesting.com
-API documentation	https://api.practicesoftwaretesting.com/api/documentation
-Testing approach	Manual exploratory testing and automated UI/API testing using TypeScript and Playwright
-
-Test data
-Data required	Purpose
-Existing product names	Full-name, partial-name and case-insensitive search
-Search term matching multiple products	Verify multiple search results
-Search term matching no products	Verify no-results behaviour
-Existing product categories	Single and multiple category filtering
-Products from different categories	Verify category selection and deselection
-Price ranges containing products	Verify price filtering and combined filters
-Price ranges containing no products	Verify empty results
-Products at price boundaries, if available	Verify minimum and maximum price inclusivity
-Products with different prices and names	Verify sorting
-Products available on multiple pages	Verify pagination and sorting
-An out-of-stock product, if available	Verify availability information
-
-
-7. Release Criteria
-Ship
-Recommend release when:
-- All critical search, category filtering, price filtering and sorting scenarios pass.
-- Products displayed match the active search and filter criteria.
-- Price sorting and name sorting produce the expected order.
-- UI search results agree with the equivalent API search results.
-- No unresolved Blocker or Major defects affect core product discovery.
-- Automated UI and API tests pass.
-Hold
-Recommend holding the release if:
-- Search fails to return valid matching products.
-- Products outside the selected price range are displayed.
-- Category or combined filters return incorrect products.
-- Sorting produces materially incorrect results.
-- UI and API search results show significant inconsistencies.
-- A reproducible defect prevents shoppers from finding or narrowing down products.
-- Any unresolved Blocker defect affects core functionality.
-Ship with known risks
-A conditional recommendation may be made when:
-- Remaining defects are Minor or Nitpick.
-- Known issues have been documented with evidence.
-- There are reasonable workarounds where necessary.
-- The Product Owner accepts the remaining risks.
-- No unresolved defect prevents the core product discovery workflow.
-Testing limitation
-Testing is performed against the live Toolshop application because a separate release candidate is unavailable. The release recommendation therefore assumes that the release being assessed matches the tested live application. If this cannot be confirmed, the recommendation must remain conditional.
+Any unresolved behaviour or failed requirement must be documented and considered when making the final release recommendation. The sorting behaviour observed in TS18 must be clarified with the Product Owner before it is treated as a confirmed requirement failure.
