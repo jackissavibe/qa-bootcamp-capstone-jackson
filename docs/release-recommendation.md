@@ -91,7 +91,7 @@ The main concern is the TS18 observation. A customer may receive search results 
 
 The standard sorting directions have not yet been tested, and sorting across multiple pages has not been verified. The scope of the issue is therefore not fully known.
 
-The Product Owner should clarify whether the selected sort order is expected to remain active after a new search. Until that is clarified, TS18 should remain a documented issue pending confirmation of the requirement.
+TS18 failed the expected sorting behaviour and needs correction or explicit risk acceptance.
 
 ### Category and filter behaviour
 
@@ -119,7 +119,7 @@ These assumptions should not be presented as confirmed Product Owner requirement
 
 I would be more confident in recommending release after the following work:
 
-1. **Clarify TS18 with the Product Owner.** Confirm whether sorting must remain active after a new search. If it is required, correct the behaviour and retest it. If the issue is accepted, record the Product Owner's explicit risk acceptance.
+1.Resolve the TS18 sorting failure. The test plan identifies maintaining A–Z order after a new search as a product requirement. Correct the behaviour and retest the scenario. If the defect cannot be fixed before release, obtain and document the Product Owner's explicit acceptance of the known risk.
 2. **Verify the sorting feature.** Execute TS14–TS17 and TS26 to check the standard sort directions and sorting across multiple pages. Retest TS18 and verify the complete matching result set.
 3. **Complete important filter scenarios.** Execute TS08–TS13, TS21 and TS25 to cover price boundaries, category selection and combined filtering.
 4. **Verify pagination and search behaviour.** Execute TS19, TS20 and TS22.
@@ -134,6 +134,8 @@ If the sorting issue affects the normal sorting options, or additional major pro
 
 **Recommendation: Ship with known risks, subject to Product Owner acceptance.**
 
-The seven passing automated tests provide useful evidence for the core search and selected filtering paths. However, six release criteria remain untested, four are only partially met, and the TS18 sorting issue remains unresolved pending clarification.
+The seven passing automated tests provide useful evidence for the core search and selected filtering paths. However, six release criteria remain untested, four are only partially met, and TS18 has failed the expected A–Z sorting behaviour after a new search.
 
-This recommendation is conditional. It is not a statement that all 14 release criteria have passed. The Product Owner must explicitly accept the known sorting risk and the remaining test coverage gaps before the release proceeds.
+The TS18 defect remains open pending correction and retesting, or explicit Product Owner acceptance of the known risk.
+
+This recommendation is conditional. It does not mean that all 14 release criteria have passed. The Product Owner must explicitly accept the known sorting defect and the remaining test coverage gaps before the release proceeds.
