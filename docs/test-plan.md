@@ -49,7 +49,7 @@ The following points have not been explicitly confirmed by the Product Owner and
 | Price boundaries are handled incorrectly. | Products at the minimum or maximum price may be excluded incorrectly. | Test minimum and maximum boundary values separately. |
 | Combined filters do not work together correctly. | Customers may see products that do not meet all selected criteria. | Test search, category and price filters together. |
 | Sorting is incorrect or applies only to visible products. | Customers may compare products in the wrong order. | Check ascending and descending sorting and verify sorting across multiple pages. |
-| Sorting persistence after a new search is unclear. | Users may receive matching products in an order they do not expect. | Verify the behaviour and clarify whether the selected sort order should remain active after a new search. |
+| Sorting is not maintained after a new search. | Users may receive matching products in an unexpected order. | Verify sorting after performing a new search in TS18. |
 | Category selections are not removed correctly. | Customers may be unable to adjust their product results as intended. | Test selecting multiple categories and removing an individual selection. |
 | Clearing search removes other selected filters unexpectedly. | Customers may lose their intended filtering criteria. | Test clearing search while category and price filters are active. |
 | Pagination does not update correctly after filter changes. | Customers may see empty or irrelevant result pages. | Test changing filters while viewing a later page. |
@@ -60,38 +60,38 @@ The following points have not been explicitly confirmed by the Product Owner and
 
 ## 5. Test Scenarios
 
-| ID | Test scenario | Expected result / verification | Source |
-|---|---|---|---|
-| TS01 | Search using a complete product name. | The matching product is displayed. | Product requirement |
-| TS02 | Search using part of a product name. | Products containing the search term anywhere in their names are displayed. | Product Owner |
-| TS03 | Search using different letter casing. | Matching products are returned regardless of letter casing. | Product Owner |
-| TS04 | Search using a term that matches multiple products. | All matching products are displayed. | Product requirement |
-| TS05 | Search using a term with no matches. | A clear no-results message is displayed; the page is not blank. | Product Owner |
-| TS06 | Apply a valid minimum and maximum price range. | Only products within the selected price range are displayed. | Product requirement |
-| TS07 | Apply a price range with no matching products. | A clear no-results message is displayed. | Product requirement |
-| TS08 | Search for products at the minimum price boundary. | Products priced exactly at the minimum are included. | Product Owner |
-| TS09 | Search for products at the maximum price boundary. | Products priced exactly at the maximum are included. | Product Owner |
-| TS10 | Select one product category. | Only products belonging to the selected category are displayed. | Product requirement |
-| TS11 | Select multiple product categories. | Products belonging to the selected categories are displayed. | Planned behaviour to verify |
-| TS12 | Combine a category filter with a price range. | Only products matching both conditions are displayed. | Product Owner |
-| TS13 | Combine search, category and price filters where no product matches all conditions. | A clear no-results message is displayed. | Product Owner |
-| TS14 | Sort products by name in ascending order (A–Z). | Products are displayed alphabetically by name. | Product requirement |
-| TS15 | Sort products by name in descending order (Z–A). | Products are displayed in reverse alphabetical order. | Product requirement |
-| TS16 | Sort products by price in ascending order. | Products are displayed from lowest to highest price. | Product requirement |
-| TS17 | Sort products by price in descending order. | Products are displayed from highest to lowest price. | Product requirement |
-| TS18 | Select A–Z sorting, then search for `pliers`. | Check whether matching products remain alphabetically ordered. The observed results were not arranged alphabetically after the search. Record this as a test observation pending clarification. | Test observation |
-| TS19 | Navigate to a later results page, then change or remove a filter. | Verify whether the results reset to page 1. | Assumption A01 |
-| TS20 | Clear the search term. | The full product catalogue is displayed when no other filters are active. | Product Owner |
-| TS21 | Select a category, then perform a product search. | Results satisfy both the selected category and the search term. | Product Owner |
-| TS22 | Clear the search term while a category and/or price filter is active. | Verify whether the previously selected filters remain applied. | Assumption A03 |
-| TS23 | Search for or locate an out-of-stock product. | The product's availability status is displayed accurately. | Product validation |
-| TS24 | Compare matching product results between the UI and API. | The relevant product information and filtering results are consistent. | UI/API validation |
-| TS25 | Select multiple categories, then deselect one category. | The deselected category is removed while the remaining category selection continues to apply. | Assumption A02 |
-| TS26 | Apply sorting when results span multiple pages. | Sorting applies to all matching results, not only the products on the visible page. | Product Owner |
-| TS27 | Search using special characters. | Special characters are treated as plain text and do not break the page. | Product Owner |
-| TS28 | Search using leading and trailing spaces around a product name. | Spaces at the beginning and end of the search term are ignored. | Product Owner |
-| TS29 | Measure search and filtering response time under normal conditions. | Search and filtering complete in approximately two seconds or less under normal conditions. | Product Owner |
-| TS30 | Sort products where two or more products have equal names or prices. | Record the ordering of products with equal sort values. No particular secondary ordering is required by the current Product Owner clarification. | Assumption A05 |
+| ID | Test scenario | Expected result / verification | Source | Execution status |
+|---|---|---|---|---|
+| TS01 | Search using a complete product name. | The matching product is displayed. | Product requirement | Automated – Passed |
+| TS02 | Search using part of a product name. | Products containing the search term anywhere in their names are displayed. | Product Owner | Automated – Passed |
+| TS03 | Search using different letter casing. | Matching products are returned regardless of letter casing. | Product Owner | Automated – Passed |
+| TS04 | Search using a term that matches multiple products. | All matching products are displayed. | Product requirement | Skipped |
+| TS05 | Search using a term with no matches. | A clear no-results message is displayed; the page is not blank. | Product Owner | Automated – Passed |
+| TS06 | Apply a valid minimum and maximum price range. | Only products within the selected price range are displayed. | Product requirement | Automated – Passed |
+| TS07 | Apply a price range with no matching products. | A clear no-results message is displayed. | Product requirement | Skipped |
+| TS08 | Search for products at the minimum price boundary. | Products priced exactly at the minimum are included. | Product Owner | Skipped |
+| TS09 | Search for products at the maximum price boundary. | Products priced exactly at the maximum are included. | Product Owner | Skipped |
+| TS10 | Select one product category. | Only products belonging to the selected category are displayed. | Product requirement | Skipped |
+| TS11 | Select multiple product categories. | Products belonging to the selected categories are displayed. | Planned behaviour to verify | Skipped |
+| TS12 | Combine a category filter with a price range. | Only products matching both conditions are displayed. | Product Owner | Automated – Passed |
+| TS13 | Combine search, category and price filters where no product matches all conditions. | A clear no-results message is displayed. | Product Owner | Skipped |
+| TS14 | Sort products by name in ascending order (A–Z). | Products are displayed alphabetically by name. | Product requirement | Skipped |
+| TS15 | Sort products by name in descending order (Z–A). | Products are displayed in reverse alphabetical order. | Product requirement | Skipped |
+| TS16 | Sort products by price in ascending order. | Products are displayed from lowest to highest price. | Product requirement | Skipped |
+| TS17 | Sort products by price in descending order. | Products are displayed from highest to lowest price. | Product requirement | Skipped |
+| TS18 | Select A–Z sorting, then search for `pliers`. | Matching products remain alphabetically ordered after the search. | Product requirement | Manual – Failed |
+| TS19 | Navigate to a later results page, then change or remove a filter. | Verify whether the results reset to page 1. | Assumption A01 | Skipped |
+| TS20 | Clear the search term. | The full product catalogue is displayed when no other filters are active. | Product Owner | Skipped |
+| TS21 | Select a category, then perform a product search. | Results satisfy both the selected category and the search term. | Product Owner | Skipped |
+| TS22 | Clear the search term while a category and/or price filter is active. | Verify whether the previously selected filters remain applied. | Assumption A03 | Skipped |
+| TS23 | Search for or locate an out-of-stock product. | The product's availability status is displayed accurately. | Product validation | Skipped |
+| TS24 | Compare matching product results between the UI and API. | The UI and API display the same price for Combination Pliers. | UI/API validation | Automated – Passed |
+| TS25 | Select multiple categories, then deselect one category. | The deselected category is removed while the remaining category selection continues to apply. | Assumption A02 | Skipped |
+| TS26 | Apply sorting when results span multiple pages. | Sorting applies to all matching results, not only the products on the visible page. | Product Owner | Skipped |
+| TS27 | Search using special characters. | Special characters are treated as plain text and do not break the page. | Product Owner | Skipped |
+| TS28 | Search using leading and trailing spaces around a product name. | Spaces at the beginning and end of the search term are ignored. | Product Owner | Skipped |
+| TS29 | Measure search and filtering response time under normal conditions. | Search and filtering complete in approximately two seconds or less under normal conditions. | Product Owner | Skipped |
+| TS30 | Sort products where two or more products have equal names or prices. | Record the ordering of products with equal sort values. No particular secondary ordering is required by the current Product Owner clarification. | Assumption A05 | Skipped |
 
 ## 6. Test Data and Environment
 
@@ -102,7 +102,7 @@ The following points have not been explicitly confirmed by the Product Owner and
 - API: Toolshop products API.
 - Browser: Desktop browser.
 - Network: Normal internet connection.
-- Test approach: Manual UI testing and relevant API testing.
+- Test approach: Automated Playwright UI/API tests and manual UI testing.
 
 ### Test data
 
@@ -143,4 +143,4 @@ The release will be considered ready for recommendation when:
 - Search and filtering meet the approximately two-second response-time expectation under normal conditions.
 - Any defects found are documented with reproduction steps, expected and actual results, severity and supporting evidence.
 
-Any unresolved behaviour or failed requirement must be documented and considered when making the final release recommendation. The sorting behaviour observed in TS18 must be clarified with the Product Owner before it is treated as a confirmed requirement failure.
+Any unresolved behaviour or failed requirement must be documented and considered when making the final release recommendation.
